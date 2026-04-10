@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — Sálvia Fresca · 26 Mar – 8 Abr 2026</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --g-dark:  #1a5c38;
+      --g-mid:   #2e8b57;
+      --g-light: #4caf80;
+      --g-pale:  #e8f5ee;
+      --amber:   #f4a61d;
+      --amber-p: #fff8e1;
+      --red:     #e05252;
+      --blue:    #3c7ec9;
+      --blue-p:  #e8f0fc;
+      --txt:     #1a2e22;
+      --txt2:    #5a7265;
+      --border:  #d0e8db;
+      --bg:      #f2f7f4;
+      --white:   #ffffff;
+    }
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;}
+
+    /* HEADER */
+    header{
+      background:linear-gradient(135deg,var(--g-dark) 0%,var(--g-mid) 100%);
+      padding:26px 32px 22px;
+      display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;
+    }
+    .h-title{font-size:1.65rem;font-weight:800;color:#fff;letter-spacing:-.3px;}
+    .h-sub{font-size:.82rem;color:rgba(255,255,255,.7);margin-top:4px;}
+    .badge{display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border-radius:20px;font-size:.75rem;font-weight:700;letter-spacing:.4px;}
+    .b-active{background:#27ae60;color:#fff;}
+    .b-paused{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.35);}
+    .dot{width:7px;height:7px;border-radius:50%;background:currentColor;}
+    .header-badges{display:flex;gap:8px;align-items:center;}
+
+    /* LAYOUT */
+    main{max-width:1280px;margin:0 auto;padding:26px 22px 48px;}
+    .section-label{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--txt2);margin-top:28px;margin-bottom:12px;}
+
+    /* KPI GRID */
+    .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;}
+    .kpi{background:var(--white);border:1px solid var(--border);border-radius:13px;padding:18px 18px 14px;position:relative;overflow:hidden;}
+    .kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--g-mid);}
+    .kpi.am::before{background:var(--amber);}
+    .kpi.bl::before{background:var(--blue);}
+    .kpi.rd::before{background:var(--red);}
+    .kpi-lbl{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--txt2);margin-bottom:6px;}
+    .kpi-val{font-size:1.75rem;font-weight:800;color:var(--txt);line-height:1;}
+    .kpi-val small{font-size:.95rem;font-weight:600;color:var(--txt2);}
+    .kpi-sub{font-size:.72rem;color:var(--txt2);margin-top:5px;}
+    .up{color:#27ae60;font-weight:700;}
+
+    /* CARDS */
+    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+    @media(max-width:700px){.two-col{grid-template-columns:1fr;}}
+    .three-col{display:grid;grid-template-columns:2fr 1fr 1fr;gap:16px;}
+    @media(max-width:900px){.three-col{grid-template-columns:1fr;}}
+
+    .card{background:var(--white);border:1px solid var(--border);border-radius:13px;padding:20px;}
+    .card.hl{border-color:var(--g-light);background:#f6fbf8;}
+    .card-title{font-size:.85rem;font-weight:700;color:var(--txt);margin-bottom:14px;}
+
+    .camp-header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:16px;}
+    .camp-name{font-size:.9rem;font-weight:700;line-height:1.35;}
+    .camp-date{font-size:.7rem;color:var(--txt2);margin-top:3px;}
+
+    .metrics-2{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+    .mbox{background:var(--g-pale);border-radius:9px;padding:10px 13px;}
+    .mbox.am{background:var(--amber-p);}
+    .mbox.bl{background:var(--blue-p);}
+    .mbox-lbl{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--txt2);margin-bottom:3px;}
+    .mbox-val{font-size:1.15rem;font-weight:800;color:var(--txt);}
+    .mbox-val small{font-size:.75rem;font-weight:600;color:var(--txt2);}
+
+    .divider{border:none;border-top:1px solid var(--border);margin:14px 0;}
+    .pill-row{display:flex;flex-wrap:wrap;gap:7px;}
+    .pill{display:inline-flex;flex-direction:column;align-items:center;background:var(--white);border:1px solid var(--border);border-radius:9px;padding:7px 11px;min-width:72px;}
+    .pill .pv{font-size:.95rem;font-weight:800;color:var(--g-dark);}
+    .pill .pl{font-size:.62rem;color:var(--txt2);text-align:center;margin-top:2px;}
+
+    /* TABLE */
+    .tbl-card{background:var(--white);border:1px solid var(--border);border-radius:13px;padding:20px;overflow-x:auto;}
+    table{width:100%;border-collapse:collapse;font-size:.8rem;}
+    thead tr{border-bottom:2px solid var(--border);}
+    th{text-align:left;padding:7px 10px;font-size:.65rem;text-transform:uppercase;letter-spacing:.8px;color:var(--txt2);font-weight:700;}
+    tbody tr{border-bottom:1px solid var(--g-pale);}
+    tbody tr:last-child{border-bottom:none;}
+    td{padding:9px 10px;vertical-align:middle;}
+    td.num{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;}
+    td.muted{color:var(--txt2);font-weight:400;}
+    td.date{white-space:nowrap;color:var(--txt2);}
+    .tag{display:inline-block;padding:2px 7px;border-radius:5px;font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.3px;}
+    .t-burger{background:#fff3e0;color:#e65100;}
+    .t-aquec{background:var(--g-pale);color:var(--g-dark);}
+
+    /* PROGRESS */
+    .prog-wrap{display:flex;flex-direction:column;gap:10px;}
+    .prog-row{display:flex;flex-direction:column;gap:4px;}
+    .prog-label{display:flex;justify-content:space-between;font-size:.75rem;}
+    .prog-label span:first-child{font-weight:600;color:var(--txt);}
+    .prog-label span:last-child{font-weight:700;color:var(--g-dark);}
+    .prog-bar-bg{height:8px;background:var(--g-pale);border-radius:4px;overflow:hidden;}
+    .prog-bar{height:100%;border-radius:4px;background:var(--g-mid);}
+    .prog-bar.am{background:var(--amber);}
+
+    footer{text-align:center;padding:14px;font-size:.7rem;color:var(--txt2);border-top:1px solid var(--border);background:var(--white);}
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="h-title">🌿 Sálvia Fresca — Análise de Campanhas</div>
+    <div class="h-sub">Meta Ads &nbsp;·&nbsp; Período: 26 Mar – 8 Abr 2026 &nbsp;·&nbsp; act_1465925454978481</div>
+  </div>
+  <div class="header-badges">
+    <span class="badge b-active"><span class="dot"></span>ATIVA: Burgers</span>
+    <span class="badge b-paused"><span class="dot"></span>PAUSADA: Aquecimento</span>
+  </div>
+</header>
+
+<main>
+
+  <!-- KPIs -->
+  <div class="section-label">Resumo do Período · 26 Mar – 8 Abr 2026</div>
+  <div class="kpi-grid">
+    <div class="kpi rd">
+      <div class="kpi-lbl">Investimento Total</div>
+      <div class="kpi-val"><small>R$</small>114<small>,46</small></div>
+      <div class="kpi-sub">Aquec. R$1,90 + Burgers R$112,56</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">Impressões</div>
+      <div class="kpi-val">5<small>.194</small></div>
+      <div class="kpi-sub">375 Aquec. + 4.819 Burgers</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">Alcance Único</div>
+      <div class="kpi-val">2<small>.255</small></div>
+      <div class="kpi-sub">354 Aquec. + 1.901 Burgers</div>
+    </div>
+    <div class="kpi am">
+      <div class="kpi-lbl">Engajamentos</div>
+      <div class="kpi-val">451</div>
+      <div class="kpi-sub">5 Aquec. + 446 Burgers</div>
+    </div>
+    <div class="kpi am">
+      <div class="kpi-lbl">Cliques no Link</div>
+      <div class="kpi-val">61</div>
+      <div class="kpi-sub">1 Aquec. + 60 Burgers</div>
+    </div>
+    <div class="kpi bl">
+      <div class="kpi-lbl">Views de Vídeo</div>
+      <div class="kpi-val">326</div>
+      <div class="kpi-sub">Campanha Burgers</div>
+    </div>
+    <div class="kpi bl">
+      <div class="kpi-lbl">Conversas WhatsApp</div>
+      <div class="kpi-val">25</div>
+      <div class="kpi-sub">Custo médio R$4,50/conv.</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">CTR Burgers</div>
+      <div class="kpi-val">3<small>,01%</small></div>
+      <div class="kpi-sub"><span class="up">▲ acima da média</span> do setor</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">CPC (Link)</div>
+      <div class="kpi-val"><small>R$</small>0<small>,78</small></div>
+      <div class="kpi-sub">Por clique no link</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">CPM Burgers</div>
+      <div class="kpi-val"><small>R$</small>23<small>,36</small></div>
+      <div class="kpi-sub">Por 1.000 impressões</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">Frequência</div>
+      <div class="kpi-val">2<small>,53×</small></div>
+      <div class="kpi-sub">Exposições por pessoa</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">Custo/Engajamento</div>
+      <div class="kpi-val"><small>R$</small>0<small>,25</small></div>
+      <div class="kpi-sub">Campanha Burgers</div>
+    </div>
+  </div>
+
+  <!-- CAMPANHAS -->
+  <div class="section-label">Detalhamento por Campanha</div>
+  <div class="two-col">
+
+    <div class="card">
+      <div class="camp-header">
+        <div>
+          <div class="camp-name">Aquecimento — Engajamento</div>
+          <div class="camp-date">26 Mar 2026 (ativo neste período) &nbsp;·&nbsp; Objetivo: Engajamento</div>
+        </div>
+        <span class="badge b-paused" style="font-size:.68rem">PAUSADA</span>
+      </div>
+      <div class="metrics-2">
+        <div class="mbox"><div class="mbox-lbl">Impressões</div><div class="mbox-val">375</div></div>
+        <div class="mbox"><div class="mbox-lbl">Alcance</div><div class="mbox-val">354</div></div>
+        <div class="mbox"><div class="mbox-lbl">Investimento</div><div class="mbox-val"><small>R$</small>1,90</div></div>
+        <div class="mbox"><div class="mbox-lbl">Frequência</div><div class="mbox-val">1,06×</div></div>
+        <div class="mbox am"><div class="mbox-lbl">CTR</div><div class="mbox-val">0,27%</div></div>
+        <div class="mbox am"><div class="mbox-lbl">CPM</div><div class="mbox-val"><small>R$</small>5,07</div></div>
+      </div>
+      <hr class="divider"/>
+      <div style="font-size:.68rem;font-weight:700;color:var(--txt2);margin-bottom:8px">AÇÕES</div>
+      <div class="pill-row">
+        <div class="pill"><span class="pv">4</span><span class="pl">Reações</span></div>
+        <div class="pill"><span class="pv">3</span><span class="pl">Likes</span></div>
+        <div class="pill"><span class="pv">5</span><span class="pl">Engaj. Pág.</span></div>
+        <div class="pill"><span class="pv">1</span><span class="pl">Clique Link</span></div>
+      </div>
+    </div>
+
+    <div class="card hl">
+      <div class="camp-header">
+        <div>
+          <div class="camp-name">SALVIA FRESCA | BURGERS</div>
+          <div class="camp-date">26 Mar – 8 Abr 2026 &nbsp;·&nbsp; Objetivo: Engajamento</div>
+        </div>
+        <span class="badge b-active" style="font-size:.68rem">ATIVA</span>
+      </div>
+      <div class="metrics-2">
+        <div class="mbox"><div class="mbox-lbl">Impressões</div><div class="mbox-val">4.819</div></div>
+        <div class="mbox"><div class="mbox-lbl">Alcance</div><div class="mbox-val">1.901</div></div>
+        <div class="mbox"><div class="mbox-lbl">Investimento</div><div class="mbox-val"><small>R$</small>112,56</div></div>
+        <div class="mbox"><div class="mbox-lbl">Frequência</div><div class="mbox-val">2,53×</div></div>
+        <div class="mbox am"><div class="mbox-lbl">CTR</div><div class="mbox-val">3,01%</div></div>
+        <div class="mbox am"><div class="mbox-lbl">CPM</div><div class="mbox-val"><small>R$</small>23,36</div></div>
+        <div class="mbox bl"><div class="mbox-lbl">CPC (Link)</div><div class="mbox-val"><small>R$</small>0,78</div></div>
+        <div class="mbox bl"><div class="mbox-lbl">Custo/Engaj.</div><div class="mbox-val"><small>R$</small>0,25</div></div>
+      </div>
+      <hr class="divider"/>
+      <div style="font-size:.68rem;font-weight:700;color:var(--txt2);margin-bottom:8px">AÇÕES</div>
+      <div class="pill-row">
+        <div class="pill"><span class="pv">326</span><span class="pl">Views Vídeo</span></div>
+        <div class="pill"><span class="pv">446</span><span class="pl">Engaj. Pág.</span></div>
+        <div class="pill"><span class="pv">60</span><span class="pl">Cliques Link</span></div>
+        <div class="pill"><span class="pv">41</span><span class="pl">Reações</span></div>
+        <div class="pill"><span class="pv">37</span><span class="pl">Likes</span></div>
+        <div class="pill"><span class="pv">27</span><span class="pl">Conn. Msg</span></div>
+        <div class="pill"><span class="pv">25</span><span class="pl">Conv. WA</span></div>
+        <div class="pill"><span class="pv">10</span><span class="pl">Clicks Post</span></div>
+        <div class="pill"><span class="pv">4</span><span class="pl">Salvamentos</span></div>
+        <div class="pill"><span class="pv">3</span><span class="pl">Comentários</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GRÁFICO PRINCIPAL -->
+  <div class="section-label">Evolução Diária — 26 Mar a 8 Abr</div>
+  <div class="card" style="padding:22px;">
+    <div class="card-title">Impressões · Engajamentos · Gasto Diário (R$)</div>
+    <canvas id="chartMain" height="95"></canvas>
+  </div>
+
+  <!-- CHARTS 2ª LINHA -->
+  <div class="section-label">Análise de Ações e Distribuição</div>
+  <div class="three-col">
+
+    <div class="card">
+      <div class="card-title">Ações — Campanha Burgers (período completo)</div>
+      <canvas id="chartAcoes" height="230"></canvas>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Distribuição do Investimento</div>
+      <div style="max-width:220px;margin:0 auto 16px;">
+        <canvas id="chartDonut"></canvas>
+      </div>
+      <div class="prog-wrap">
+        <div class="prog-row">
+          <div class="prog-label"><span>Burgers</span><span>R$112,56 · 98,3%</span></div>
+          <div class="prog-bar-bg"><div class="prog-bar" style="width:98.3%"></div></div>
+        </div>
+        <div class="prog-row">
+          <div class="prog-label"><span>Aquecimento</span><span>R$1,90 · 1,7%</span></div>
+          <div class="prog-bar-bg"><div class="prog-bar am" style="width:1.7%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Conversas WhatsApp por Dia</div>
+      <canvas id="chartWA" height="230"></canvas>
+      <div style="margin-top:14px;padding:12px;background:var(--blue-p);border-radius:9px;text-align:center;">
+        <div style="font-size:.85rem;font-weight:800;color:var(--blue);">25 conversas iniciadas</div>
+        <div style="font-size:.7rem;color:var(--txt2);margin-top:3px;">Custo médio: <b>R$4,50 / conversa</b></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABELA DIÁRIA -->
+  <div class="section-label">Breakdown Diário Detalhado</div>
+  <div class="tbl-card">
+    <table>
+      <thead>
+        <tr>
+          <th>Data</th>
+          <th>Campanha</th>
+          <th style="text-align:right">Impressões</th>
+          <th style="text-align:right">Cliques</th>
+          <th style="text-align:right">Engajamentos</th>
+          <th style="text-align:right">Views Vídeo</th>
+          <th style="text-align:right">Conv. WA</th>
+          <th style="text-align:right">Gasto (R$)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="date">26/03</td>
+          <td><span class="tag t-aquec">Aquecimento</span></td>
+          <td class="num">375</td><td class="num">1</td><td class="num">5</td><td class="num muted">—</td><td class="num muted">—</td><td class="num">1,90</td>
+        </tr>
+        <tr>
+          <td class="date">26/03</td>
+          <td><span class="tag t-burger">Burgers</span></td>
+          <td class="num">186</td><td class="num">10</td><td class="num">27</td><td class="num">16</td><td class="num">3</td><td class="num">5,16</td>
+        </tr>
+        <tr style="background:var(--g-pale);">
+          <td class="date" style="font-weight:700">26/03 Total</td><td></td>
+          <td class="num" style="font-weight:800">561</td><td class="num" style="font-weight:800">11</td>
+          <td class="num" style="font-weight:800">32</td><td class="num" style="font-weight:800">16</td>
+          <td class="num" style="font-weight:800">3</td><td class="num" style="font-weight:800">7,06</td>
+        </tr>
+        <tr><td class="date">27/03</td><td><span class="tag t-burger">Burgers</span></td><td class="num">418</td><td class="num">16</td><td class="num">29</td><td class="num">17</td><td class="num">2</td><td class="num">12,83</td></tr>
+        <tr><td class="date">28/03</td><td><span class="tag t-burger">Burgers</span></td><td class="num">324</td><td class="num">10</td><td class="num">16</td><td class="num">7</td><td class="num muted">—</td><td class="num">5,75</td></tr>
+        <tr><td class="date">29/03</td><td><span class="tag t-burger">Burgers</span></td><td class="num">405</td><td class="num">15</td><td class="num">42</td><td class="num">31</td><td class="num">2</td><td class="num">8,97</td></tr>
+        <tr><td class="date">30/03</td><td><span class="tag t-burger">Burgers</span></td><td class="num">416</td><td class="num">11</td><td class="num">49</td><td class="num">31</td><td class="num">3</td><td class="num">9,96</td></tr>
+        <tr><td class="date">31/03</td><td><span class="tag t-burger">Burgers</span></td><td class="num">356</td><td class="num">14</td><td class="num">48</td><td class="num">32</td><td class="num">1</td><td class="num">10,26</td></tr>
+        <tr><td class="date">01/04</td><td><span class="tag t-burger">Burgers</span></td><td class="num">357</td><td class="num">16</td><td class="num">33</td><td class="num">25</td><td class="num">2</td><td class="num">8,33</td></tr>
+        <tr><td class="date">02/04</td><td><span class="tag t-burger">Burgers</span></td><td class="num">227</td><td class="num">5</td><td class="num">14</td><td class="num">11</td><td class="num">3</td><td class="num">6,92</td></tr>
+        <tr><td class="date">03/04</td><td><span class="tag t-burger">Burgers</span></td><td class="num">233</td><td class="num">4</td><td class="num">16</td><td class="num">14</td><td class="num muted">—</td><td class="num">4,84</td></tr>
+        <tr><td class="date">04/04</td><td><span class="tag t-burger">Burgers</span></td><td class="num">318</td><td class="num">11</td><td class="num">31</td><td class="num">25</td><td class="num">1</td><td class="num">6,64</td></tr>
+        <tr><td class="date">05/04</td><td><span class="tag t-burger">Burgers</span></td><td class="num">494</td><td class="num">10</td><td class="num">50</td><td class="num">46</td><td class="num">1</td><td class="num">9,70</td></tr>
+        <tr><td class="date">06/04</td><td><span class="tag t-burger">Burgers</span></td><td class="num">628</td><td class="num">13</td><td class="num">52</td><td class="num">40</td><td class="num">6</td><td class="num">10,51</td></tr>
+        <tr><td class="date">07/04</td><td><span class="tag t-burger">Burgers</span></td><td class="num">328</td><td class="num">7</td><td class="num">32</td><td class="num">24</td><td class="num">3</td><td class="num">9,19</td></tr>
+        <tr><td class="date">08/04 *</td><td><span class="tag t-burger">Burgers</span></td><td class="num">129</td><td class="num">3</td><td class="num">7</td><td class="num">7</td><td class="num muted">—</td><td class="num">3,50</td></tr>
+        <tr style="background:var(--g-dark);color:#fff;">
+          <td style="font-weight:800;">TOTAL</td><td></td>
+          <td class="num" style="font-weight:800;">5.194</td>
+          <td class="num" style="font-weight:800;">146</td>
+          <td class="num" style="font-weight:800;">451</td>
+          <td class="num" style="font-weight:800;">326</td>
+          <td class="num" style="font-weight:800;">25</td>
+          <td class="num" style="font-weight:800;">114,46</td>
+        </tr>
+      </tbody>
+    </table>
+    <div style="font-size:.68rem;color:var(--txt2);margin-top:8px;">* 08/04 — dia incompleto no momento da extração.</div>
+  </div>
+
+</main>
+
+<footer>
+  Dados extraídos via Meta Graph API v19.0 &nbsp;·&nbsp; Sálvia Fresca Ads · act_1465925454978481 &nbsp;·&nbsp; Período: 26 Mar – 8 Abr 2026
+</footer>
+
+<script>
+  const G = '#2e8b57', A = '#f4a61d', B = '#3c7ec9', R = '#e05252';
+
+  const labels = ['26/03','27/03','28/03','29/03','30/03','31/03','01/04','02/04','03/04','04/04','05/04','06/04','07/04','08/04'];
+  const impr   = [561,418,324,405,416,356,357,227,233,318,494,628,328,129];
+  const engaj  = [ 32, 29, 16, 42, 49, 48, 33, 14, 16, 31, 50, 52, 32,  7];
+  const gasto  = [7.06,12.83,5.75,8.97,9.96,10.26,8.33,6.92,4.84,6.64,9.70,10.51,9.19,3.50];
+  const waConv = [3,2,0,2,3,1,2,3,0,1,1,6,3,0];
+
+  /* Gráfico principal */
+  new Chart(document.getElementById('chartMain'), {
+    data: {
+      labels,
+      datasets: [
+        { type:'bar',  label:'Impressões',    data:impr,  backgroundColor:'rgba(46,139,87,0.45)', borderRadius:5, yAxisID:'y',  order:3 },
+        { type:'bar',  label:'Engajamentos',  data:engaj, backgroundColor:'rgba(244,166,29,0.7)', borderRadius:5, yAxisID:'y',  order:2 },
+        { type:'line', label:'Gasto (R$)',    data:gasto, borderColor:R, backgroundColor:'rgba(224,82,82,0.07)',
+          borderWidth:2.5, pointRadius:5, pointBackgroundColor:R, tension:0.35, yAxisID:'y2', order:1, fill:true }
+      ]
+    },
+    options: {
+      responsive:true,
+      interaction:{ mode:'index', intersect:false },
+      plugins:{ legend:{ position:'bottom', labels:{ font:{size:11} } },
+        tooltip:{ callbacks:{ label: ctx => ctx.dataset.label==='Gasto (R$)'
+          ? ` R$ ${ctx.parsed.y.toFixed(2)}` : ` ${ctx.parsed.y.toLocaleString('pt-BR')}` } } },
+      scales:{
+        y:  { position:'left',  title:{ display:true, text:'Impressões / Engajamentos', font:{size:10} }, grid:{ color:'#e8f5ee' } },
+        y2: { position:'right', title:{ display:true, text:'Gasto (R$)', font:{size:10} }, grid:{ drawOnChartArea:false } }
+      }
+    }
+  });
+
+  /* Ações horizontais */
+  new Chart(document.getElementById('chartAcoes'), {
+    type:'bar',
+    data:{
+      labels:['Engaj. Página','Views Vídeo','Cliques Link','Reações','Likes','Conn. Msg','Conv. WA','Clicks Post','Salvamentos','Comentários'],
+      datasets:[{ data:[446,326,60,41,37,27,25,10,4,3],
+        backgroundColor:[G,B,A,'#e84393','#2ecc71',B,'#9b59b6',A,A,'#e67e22'], borderRadius:5 }]
+    },
+    options:{ indexAxis:'y', responsive:true, plugins:{ legend:{ display:false } },
+      scales:{ x:{ grid:{ color:'#e8f5ee' } } } }
+  });
+
+  /* Donut */
+  new Chart(document.getElementById('chartDonut'), {
+    type:'doughnut',
+    data:{
+      labels:['Burgers (R$112,56)','Aquecimento (R$1,90)'],
+      datasets:[{ data:[112.56,1.90], backgroundColor:[G,A], borderWidth:3, borderColor:'#fff', hoverOffset:6 }]
+    },
+    options:{ cutout:'65%', plugins:{ legend:{ position:'bottom', labels:{ font:{size:10} } },
+      tooltip:{ callbacks:{ label: ctx => ` R$ ${ctx.parsed.toFixed(2)} (${Math.round(ctx.parsed/114.46*100)}%)` } } } }
+  });
+
+  /* WhatsApp */
+  new Chart(document.getElementById('chartWA'), {
+    type:'bar',
+    data:{
+      labels,
+      datasets:[{ label:'Conv. Iniciadas', data:waConv,
+        backgroundColor: waConv.map(v => v >= 5 ? B : 'rgba(60,126,201,0.45)'), borderRadius:5 }]
+    },
+    options:{ responsive:true, plugins:{ legend:{ display:false } },
+      scales:{ y:{ ticks:{ stepSize:1 }, grid:{ color:'#e8f5ee' }, title:{ display:true, text:'Conversas', font:{size:10} } } } }
+  });
+</script>
+</body>
+</html>
